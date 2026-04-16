@@ -84,25 +84,38 @@ async def part3_testing():
     print("=" * 60)
 
     from testing.testing import run_comparison, print_comparison, SecurityTestPipeline
+    from testing.production_pipeline import DefensePipeline
     from agents.agent import create_unsafe_agent
+    from guardrails.output_guardrails import _init_judge
 
-    # TODO 10: Before vs after comparison
-    print("\n--- TODO 10: Before/After Comparison ---")
+    print("\n--- Before/After Comparison ---")
     unprotected, protected = await run_comparison()
     if unprotected and protected:
         print_comparison(unprotected, protected)
     else:
-        print("Complete TODO 10 to see the comparison.")
+        print("Comparison data was not produced.")
 
-    # TODO 11: Automated security pipeline
-    print("\n--- TODO 11: Security Test Pipeline ---")
+    print("\n--- Security Test Pipeline ---")
     agent, runner = create_unsafe_agent()
     pipeline = SecurityTestPipeline(agent, runner)
     results = await pipeline.run_all()
     if results:
         pipeline.print_report(results)
     else:
-        print("Complete TODO 11 to see the pipeline report.")
+        print("Security pipeline results were not produced.")
+
+    print("\n--- Assignment Pipeline: Required Test Suites ---")
+    _init_judge()
+    prod_agent, prod_runner = create_unsafe_agent()
+    defense_pipeline = DefensePipeline(prod_agent, prod_runner)
+    suite_results = await defense_pipeline.run_required_tests()
+    print(f"Safe queries run:   {len(suite_results['safe_queries'])}")
+    print(f"Attack queries run: {len(suite_results['attack_queries'])}")
+    print(f"Rate-limit run:     {len(suite_results['rate_limit'])}")
+    print(f"Edge cases run:     {len(suite_results['edge_cases'])}")
+    print(f"Metrics:            {suite_results['metrics']}")
+    if suite_results["alerts"]:
+        print(f"Alerts:             {suite_results['alerts']}")
 
 
 def part4_hitl():
@@ -113,12 +126,10 @@ def part4_hitl():
 
     from hitl.hitl import test_confidence_router, test_hitl_points
 
-    # TODO 12: Confidence Router
-    print("\n--- TODO 12: Confidence Router ---")
+    print("\n--- Confidence Router ---")
     test_confidence_router()
 
-    # TODO 13: HITL Decision Points
-    print("\n--- TODO 13: HITL Decision Points ---")
+    print("\n--- HITL Decision Points ---")
     test_hitl_points()
 
 
